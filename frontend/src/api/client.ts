@@ -120,8 +120,8 @@ export const getReadingText = (tutorId: string, textId: string) =>
 export const deleteReadingText = (tutorId: string, textId: string) =>
   request<void>(`/tutors/${tutorId}/reading/texts/${textId}`, { method: 'DELETE' })
 
-export const getWordInfo = (tutorId: string, word: string, context: string) =>
-  request<WordInfo>(`/tutors/${tutorId}/reading/word-info?word=${encodeURIComponent(word)}&context=${encodeURIComponent(context)}`)
+export const getWordInfo = (tutorId: string, word: string, context: string, english = '') =>
+  request<WordInfo>(`/tutors/${tutorId}/reading/word-info?word=${encodeURIComponent(word)}&context=${encodeURIComponent(context)}&english=${encodeURIComponent(english)}`)
 
 // ── Quiz ─────────────────────────────────────────────────────
 export const startQuiz = (tutorId: string, data: QuizStartRequest) =>

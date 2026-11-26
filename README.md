@@ -152,6 +152,7 @@ backend/
     vocabulary_service.py # Vocabulary CRUD (Supabase)
     quiz_service.py       # In-memory quiz sessions, persisted on end
     sentence_service.py   # LLM sentence generation
+    word_cache_service.py # Global cache for LLM word lookups and word cards
     stats_service.py      # Dashboard and session queries
     scoring.py            # Central scoring: word_weight, word_category, is_learned
     admin_service.py      # Admin: user stats via Supabase auth admin API

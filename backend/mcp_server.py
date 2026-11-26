@@ -25,11 +25,11 @@ from starlette.responses import JSONResponse
 from models.vocabulary import WordCreate, WordType
 from services import tutor_service, vocabulary_service
 from services.sentence_service import (
-    lookup_word as svc_lookup_word,
     generate_sentence as svc_generate_sentence,
     check_sentence_answer as svc_check_answer,
 )
 from services.supabase_client import supabase
+from services.word_cache_service import cached_lookup_word as svc_lookup_word
 
 # ── User identity context ────────────────────────────────────────────────────
 # Set by _ApiKeyAuthMiddleware on every request; read by tool handlers.

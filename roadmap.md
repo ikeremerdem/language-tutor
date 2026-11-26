@@ -7,7 +7,6 @@
 - Add feature request page / feedback page
 - Consider time decay for already learned words
 - Incorporating / in target language, checking only one of them. Use AI if answer is not exactly equal.
-- Caching word lookups to save AI time
 - Make the lookup rules more rigid for the notes field
 - Ability to override the package existing words
 - Add messages to the user

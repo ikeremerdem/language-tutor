@@ -33,6 +33,7 @@ The application helps users learn a target language from English. It is a multi-
   - **Target language → English**: Type a word in the target language and click **← Lookup** to auto-fill the English translation, word type, and notes.
 - The user can review and edit any auto-filled field before saving.
 - If the resolved English word already exists in the vocabulary, a duplicate warning is shown.
+- Lookup answers come from a global word cache first (see section 12a) and only go to the LLM when the word has not been asked before.
 
 ## 5. Multiple Word Add
 
@@ -176,6 +177,17 @@ The application helps users learn a target language from English. It is a multi-
 
 - The app works with any LLM provider (OpenAI, Anthropic, Ollama, LMStudio, etc.) using LiteLLM as the abstraction layer.
 - Configuration is done via environment variables: `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE`.
+
+## 12a. Word Cache
+
+- LLM dictionary answers are cached globally in the `word_cache` table (shared by all users, one entry per language + kind + key + qualifier) so the same question is never sent to the LLM twice and repeated lookups are instant.
+- Three kinds of entries: `lookup` (English → target, used by single/multiple/package add and the MCP `lookup_word` tool), `reverse` (target → English) and `word_info` (the word card; the qualifier is the English meaning of the word).
+- Only raw LLM output is cached. Values a user edits or saves in their own vocabulary are never written to the cache; vocabulary rows stay complete, self-contained copies.
+- Keys are normalized (case-folded, whitespace collapsed, trailing punctuation dropped).
+- Word card order: the user's vocabulary (to learn the intended meaning; the user's own English meaning is shown on the card) → cache → LLM. In Reading, a clicked word that exists in the user's vocabulary reuses the vocabulary card; other words are cached by the word itself. On a vocabulary-based miss the LLM prompt contains only the word and its meaning, never the user's text.
+- A small in-process layer sits in front of the table for instant repeat hits. Cache read/write failures are logged and never break a lookup.
+- `PROMPT_VERSION` in `word_cache_service.py` invalidates all cached answers when a prompt changes (bump it).
+- RLS is enabled on the table with no policies: only the backend (service role) can access it. Existing databases need the `word_cache` migration from `supabase/schema.sql`.
 
 ## 12. Data Storage
 

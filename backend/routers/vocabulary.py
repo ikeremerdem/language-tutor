@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from models.vocabulary import Word, WordCreate, WordUpdate, AddCategoriesRequest, DuplicateWordError
 from middleware.auth import get_current_user
 from services import vocabulary_service, tutor_service
-from services.sentence_service import lookup_word, lookup_word_reverse
+from services.word_cache_service import cached_lookup_word, cached_lookup_word_reverse
 
 router = APIRouter(prefix="/api/tutors/{tutor_id}/vocabulary", tags=["vocabulary"])
 
@@ -19,7 +19,7 @@ def _get_tutor_or_404(tutor_id: str, user_id: str):
 def lookup(tutor_id: str, english: str, user_id: str = Depends(get_current_user)):
     tutor = _get_tutor_or_404(tutor_id, user_id)
     try:
-        return lookup_word(english, tutor.language)
+        return cached_lookup_word(english, tutor.language)
     except Exception as e:
         raise HTTPException(500, f"Lookup failed: {e}")
 
@@ -28,7 +28,7 @@ def lookup(tutor_id: str, english: str, user_id: str = Depends(get_current_user)
 def lookup_reverse(tutor_id: str, target_word: str, user_id: str = Depends(get_current_user)):
     tutor = _get_tutor_or_404(tutor_id, user_id)
     try:
-        return lookup_word_reverse(target_word, tutor.language)
+        return cached_lookup_word_reverse(target_word, tutor.language)
     except Exception as e:
         raise HTTPException(500, f"Lookup failed: {e}")
 

@@ -152,6 +152,9 @@ CREATE POLICY "Users can insert messages of own conversations"
 --
 -- Migration: add reading_texts table (run on existing databases)
 -- (copy and run the CREATE TABLE reading_texts block above, then the RLS + policies for reading_texts)
+--
+-- Migration: add word_cache table (run on existing databases)
+-- (copy and run the CREATE TABLE word_cache block above, then: ALTER TABLE word_cache ENABLE ROW LEVEL SECURITY;)
 -- ============================================================
 
 -- API Keys (user-scoped, for programmatic access)
@@ -176,6 +179,26 @@ CREATE TABLE IF NOT EXISTS reading_texts (
     english_text    TEXT        NOT NULL DEFAULT '',
     source          TEXT        NOT NULL DEFAULT 'target' CHECK (source IN ('english','target')),
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Word cache (global, shared across users): raw LLM dictionary answers, so the same
+-- question is never sent to the LLM twice. Only LLM output is stored, never user edits.
+--   kind 'lookup'    : key = English word,  payload = {target_language, word_type, notes}
+--   kind 'reverse'   : key = target word,   payload = {english, word_type, notes}
+--   kind 'word_info' : key = target word, qualifier = English meaning ('' if unknown),
+--                      payload = word card (lemma, english, word_type, notes, tables)
+-- Keys/qualifiers are normalized (casefolded, whitespace collapsed) by the backend.
+CREATE TABLE IF NOT EXISTS word_cache (
+    id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    language       TEXT        NOT NULL,
+    kind           TEXT        NOT NULL CHECK (kind IN ('lookup','reverse','word_info')),
+    key            TEXT        NOT NULL,
+    qualifier      TEXT        NOT NULL DEFAULT '',
+    payload        JSONB       NOT NULL,
+    model          TEXT        NOT NULL DEFAULT '',
+    prompt_version INTEGER     NOT NULL DEFAULT 1,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (language, kind, key, qualifier)
 );
 
 -- ============================================================
@@ -242,3 +265,6 @@ CREATE POLICY "Users can update own sessions"
     ON quiz_sessions FOR UPDATE USING (auth.uid() = user_id);
 CREATE POLICY "Users can delete own sessions"
     ON quiz_sessions FOR DELETE USING (auth.uid() = user_id);
+
+-- word_cache: RLS enabled with NO policies — only the backend (service role) can read/write it.
+ALTER TABLE word_cache ENABLE ROW LEVEL SECURITY;

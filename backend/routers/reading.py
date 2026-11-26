@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from middleware.auth import get_current_user
 from models.reading import ReadingText, ReadingTextSummary, ReadingTextCreate
-from services import reading_service, tutor_service
+from services import reading_service, tutor_service, word_cache_service
 
 router = APIRouter(prefix="/api/tutors/{tutor_id}/reading", tags=["reading"])
 
@@ -50,9 +50,9 @@ def delete_text(tutor_id: str, text_id: str, user_id: str = Depends(get_current_
 
 
 @router.get("/word-info")
-def word_info(tutor_id: str, word: str, context: str = "", user_id: str = Depends(get_current_user)):
+def word_info(tutor_id: str, word: str, context: str = "", english: str = "", user_id: str = Depends(get_current_user)):
     tutor = _get_tutor_or_404(tutor_id, user_id)
     try:
-        return reading_service.word_info(word, context, tutor.language)
+        return word_cache_service.cached_word_info(tutor_id, tutor.language, word, context, english)
     except Exception as e:
         raise HTTPException(500, f"Word info failed: {e}")

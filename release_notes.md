@@ -1,5 +1,8 @@
 # Release Notes
 
+### 2026-11-26 (2)
+- **Much faster word lookups** — Looking up a word, and opening a word card, is now near-instant for any word that has been asked before. Answers are remembered and shared, so the AI is only consulted the first time. This speeds up single, multiple and package adding, reverse lookups, and the word cards in Vocabulary and Reading.
+
 ### 2026-11-26
 - **Word card in Vocabulary** — Every word in your vocabulary now has a book-icon button that opens its word card: the English meaning, word type, learner notes and grammar tables (conjugations, declensions and more), just like when you click a word in Reading. On phones the card slides up from the bottom.
 

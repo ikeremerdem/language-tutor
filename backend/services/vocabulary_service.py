@@ -27,6 +27,24 @@ def get_word(word_id: str, tutor_id: str) -> Word | None:
     return Word(**response.data) if response.data else None
 
 
+def find_by_target(tutor_id: str, target: str) -> Word | None:
+    """Find a word in this tutor's vocabulary by its target-language form (case-insensitive, exact)."""
+    target = target.strip()
+    if not target:
+        return None
+    # Escape LIKE wildcards so ilike behaves as a case-insensitive equality check.
+    pattern = target.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    response = (
+        supabase.table("vocabulary")
+        .select("*")
+        .eq("tutor_id", tutor_id)
+        .ilike("target_language", pattern)
+        .limit(1)
+        .execute()
+    )
+    return Word(**response.data[0]) if response.data else None
+
+
 def add_word(tutor_id: str, user_id: str, data: WordCreate) -> Word:
     english_lower = data.english.strip().lower()
     existing = (

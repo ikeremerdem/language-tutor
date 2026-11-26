@@ -82,9 +82,8 @@ export default function WordTable({ words, onUpdate, onDelete }: Props) {
     setInfo(null)
     setInfoLoading(true)
     try {
-      // The English meaning from the vocabulary entry helps the LLM disambiguate.
-      const context = `${word.target_language} (English: ${word.english})`
-      const res = await getWordInfo(tutorId, word.target_language, context)
+      // The English meaning from the vocabulary entry disambiguates the word and keys the backend cache.
+      const res = await getWordInfo(tutorId, word.target_language, '', word.english)
       cache.current.set(key, res)
       if (id === requestId.current) setInfo(res)
     } catch (e) {
