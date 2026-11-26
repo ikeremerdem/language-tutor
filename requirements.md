@@ -33,6 +33,7 @@ The application helps users learn a target language from English. It is a multi-
   - **Target language → English**: Type a word in the target language and click **← Lookup** to auto-fill the English translation, word type, and notes.
 - The user can review and edit any auto-filled field before saving.
 - If the resolved English word already exists in the vocabulary, a duplicate warning is shown.
+- English meanings of verbs are always recorded as an infinitive with "to" (e.g. "to bring"), so verbs are distinguishable from nouns of the same spelling and don't collide as duplicates. This is enforced in the lookup prompts (single, reverse and Quick Word Lookup); words typed or saved by hand are never altered.
 - Lookup answers come from a global word cache first (see section 12a) and only go to the LLM when the word has not been asked before.
 
 ## 5. Multiple Word Add
@@ -96,6 +97,7 @@ The application helps users learn a target language from English. It is a multi-
     - *Struggling*: only words where streak = 0 and asked at least once, weighted toward higher error rates
   - **Number of questions** — quick-pick buttons (5 / 10 / 20 / 50) plus a custom input.
 - The setup screen also shows a Vocabulary Status summary (New / Struggling / Learning / Learned) and recent session history.
+- When the answer is English and the word is a verb, a leading "to " is ignored on both sides, so "bring" is accepted for "to bring" and vice versa.
 - After each answer, the result (correct/incorrect), the correct answer, and grammar notes are displayed.
 - At the end of the session, a summary shows score, per-word results, and session statistics.
 
@@ -199,7 +201,7 @@ The application helps users learn a target language from English. It is a multi-
 - Keys are normalized (case-folded, whitespace collapsed, trailing punctuation dropped).
 - Word card order: the user's vocabulary (to learn the intended meaning; the user's own English meaning is shown on the card) → cache → LLM. In Reading, a clicked word that exists in the user's vocabulary reuses the vocabulary card; other words are cached by the word itself. On a vocabulary-based miss the LLM prompt contains only the word and its meaning, never the user's text.
 - A small in-process layer sits in front of the table for instant repeat hits. Cache read/write failures are logged and never break a lookup.
-- `PROMPT_VERSION` in `word_cache_service.py` invalidates all cached answers when a prompt changes (bump it).
+- `PROMPT_VERSION` in `word_cache_service.py` invalidates all cached answers when a prompt changes (bump it; currently 2, bumped when verbs started being recorded as "to …").
 - RLS is enabled on the table with no policies: only the backend (service role) can access it. Existing databases need the `word_cache` migration from `supabase/schema.sql`.
 
 ## 12. Data Storage

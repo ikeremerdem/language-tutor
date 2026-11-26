@@ -20,7 +20,7 @@ from services.supabase_client import supabase
 log = logging.getLogger(__name__)
 
 # Bump to ignore (and gradually overwrite) every cached answer, e.g. after changing a prompt.
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 
 _MEM_MAX = 5000
 _mem: dict[tuple, dict] = {}

@@ -109,7 +109,7 @@ def lookup_word_reverse(target_word: str, language: str) -> dict:
 Word: {target_word}
 
 Respond with ONLY valid JSON (no markdown) with these fields:
-- "english": the English translation (use the most common/standard form, no articles)
+- "english": the English translation (use the most common/standard form, no articles). For verbs always use the infinitive with "to", e.g. "to bring".
 - "word_type": one of "verb", "noun", "adjective", "adverb", "preposition", "other"
 - "notes": helpful notes for a learner. Keep it brief. If applicable, state the {language} article or grammar notes here.
 
@@ -152,7 +152,7 @@ Respond with ONLY valid JSON (no markdown) in this form:
 Field rules:
 - "target": the {language} word/phrase in its normal script, without articles.
 - "transliteration": how it is pronounced written in Latin letters; "" if {language} already uses the Latin alphabet.
-- "english": short English meaning (most common/standard form, no articles).
+- "english": short English meaning (most common/standard form, no articles). For verbs always use the infinitive with "to", e.g. "to bring".
 - "word_type": one of "verb", "noun", "adjective", "adverb", "preposition", "other".
 - "notes": helpful notes for a learner. Keep it brief. If applicable, state the {language} article or grammar notes here.
 Return an empty list if the input is not a plausible word."""

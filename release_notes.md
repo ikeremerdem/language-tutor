@@ -1,5 +1,8 @@
 # Release Notes
 
+### 2026-11-26 (4)
+- **Verbs are recorded as "to …"** — Looking up a verb now always gives its English meaning as "to bring", not "bring", so verbs are clearly told apart from nouns like "love" or "walk" and no longer get blocked as duplicates. In the word quiz, a verb answer is accepted with or without the "to". Verbs you saved earlier are not changed.
+
 ### 2026-11-26 (3)
 - **Quick Word Lookup** — The Dashboard now starts with a search box for looking up any word, without adding it first. Choose English → your language, your language → English, or **Sounds like**: type a word the way it sounds (for example `efharisto`) and find the real word. You get the most likely matches, the full word card for the one you pick, and an **Add to vocabulary** button. The MCP `lookup_word` tool supports the same modes.
 

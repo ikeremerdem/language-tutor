@@ -9,7 +9,7 @@ from models.quiz import (
     QuizType, QuizFocus, SourceLanguage, QuizStartRequest, QuizQuestion,
     QuizAnswerResult, QuizDetailItem, QuizSummary,
 )
-from models.vocabulary import Word
+from models.vocabulary import Word, WordType
 from services import vocabulary_service
 from services.scoring import word_weight, EXCLUDE
 from services.supabase_client import supabase
@@ -169,6 +169,11 @@ def submit_answer(session_id: str, user_id: str, answer: str) -> QuizAnswerResul
     return _submit_word_answer(session, answer)
 
 
+def _without_to(text: str) -> str:
+    """Drop a leading infinitive marker: 'to bring' -> 'bring'."""
+    return text[3:].lstrip() if text.startswith("to ") else text
+
+
 def _submit_word_answer(session: QuizSession, answer: str) -> QuizAnswerResult:
     word = session.questions[session.current_index]
     if session.source_language == SourceLanguage.english:
@@ -180,6 +185,9 @@ def _submit_word_answer(session: QuizSession, answer: str) -> QuizAnswerResult:
 
     norm_answer = answer.strip().lower()
     norm_correct = correct_answer.strip().lower()
+    if session.source_language != SourceLanguage.english and word.word_type == WordType.verb:
+        # English verbs are stored as "to bring"; "bring" is accepted too, and vice versa.
+        norm_answer, norm_correct = _without_to(norm_answer), _without_to(norm_correct)
     is_correct = norm_answer == norm_correct
     explanation: str | None = None
 
