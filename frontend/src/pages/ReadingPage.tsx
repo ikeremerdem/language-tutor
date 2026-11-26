@@ -8,6 +8,7 @@ import {
   getWordInfo,
 } from '../api/client'
 import type { WordInfo, ReadingText, ReadingTextSummary } from '../types'
+import WordCard from '../components/WordCard'
 
 type Source = 'target' | 'english'
 
@@ -177,62 +178,15 @@ export default function ReadingPage() {
   let charCursor = 0
 
   const panelBody = (
-    <>
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h3 className="text-lg font-bold text-filos-primary">{selected?.word ?? 'Word details'}</h3>
-          {info && info.lemma && selected && info.lemma.toLocaleLowerCase() !== selected.word.toLocaleLowerCase() && (
-            <p className="text-xs text-gray-400">base form: {info.lemma}</p>
-          )}
-        </div>
-        {selected && (
-          <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600 text-xl leading-none lg:hidden">×</button>
-        )}
-      </div>
-
-      {!selected && <p className="text-sm text-gray-400">Click a word in the text to see its meaning and grammar here.</p>}
-      {infoLoading && <p className="text-sm text-gray-400">Loading…</p>}
-      {infoError && <p className="text-sm text-red-500">{infoError}</p>}
-
-      {info && (
-        <div className="space-y-3">
-          <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-base font-medium text-gray-800">{info.english}</span>
-            {info.word_type && (
-              <span className="text-xs uppercase tracking-wide text-filos-accent bg-filos-marble px-2 py-0.5 rounded-full">{info.word_type}</span>
-            )}
-          </div>
-
-          {info.notes && <p className="text-sm text-gray-600 leading-relaxed">{info.notes}</p>}
-
-          {info.tables?.map((table, ti) => (
-            <div key={ti}>
-              <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">{table.title}</h4>
-              <table className="w-full text-sm border border-gray-100 rounded-lg overflow-hidden">
-                {table.headers?.length > 0 && (
-                  <thead>
-                    <tr className="bg-filos-marble">
-                      {table.headers.map((h, hi) => (
-                        <th key={hi} className="text-left font-medium text-gray-600 px-2.5 py-1.5">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                )}
-                <tbody>
-                  {table.rows?.map((row, ri) => (
-                    <tr key={ri} className="border-t border-gray-100">
-                      {row.map((cell, ci) => (
-                        <td key={ci} className="px-2.5 py-1.5 text-gray-700">{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ))}
-        </div>
-      )}
-    </>
+    <WordCard
+      word={selected?.word ?? null}
+      info={info}
+      loading={infoLoading}
+      error={infoError}
+      emptyHint="Click a word in the text to see its meaning and grammar here."
+      onClose={() => setSelected(null)}
+      closeClassName="lg:hidden"
+    />
   )
 
   return (

@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import type { Word, WordUpdate } from '../types'
+import { useEffect, useRef, useState } from 'react'
+import type { Word, WordInfo, WordUpdate } from '../types'
+import { getWordInfo } from '../api/client'
+import WordCard from './WordCard'
 import CategoryPill from './CategoryPill'
 import TagInput from './TagInput'
 import WordCategoryTag from './WordCategoryTag'
@@ -42,7 +44,7 @@ function StreakBadge({ streak }: { streak: number }) {
 }
 
 export default function WordTable({ words, onUpdate, onDelete }: Props) {
-  const { targetLanguage } = useTutor()
+  const { tutorId, targetLanguage } = useTutor()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editData, setEditData] = useState<WordUpdate>({})
 
@@ -52,11 +54,52 @@ export default function WordTable({ words, onUpdate, onDelete }: Props) {
   }
   const saveEdit = async () => { if (!editingId) return; await onUpdate(editingId, editData); setEditingId(null) }
 
+  // Word card (same details as in the Reading screen)
+  const [cardWord, setCardWord] = useState<Word | null>(null)
+  const [info, setInfo] = useState<WordInfo | null>(null)
+  const [infoLoading, setInfoLoading] = useState(false)
+  const [infoError, setInfoError] = useState<string | null>(null)
+  const cache = useRef<Map<string, WordInfo>>(new Map())
+  const requestId = useRef(0)
+
+  // Cached info belongs to a tutor/language; drop it when the tutor changes.
+  useEffect(() => { cache.current.clear(); setCardWord(null) }, [tutorId])
+
+  useEffect(() => {
+    if (!cardWord) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setCardWord(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [cardWord])
+
+  const openCard = async (word: Word) => {
+    const id = ++requestId.current
+    const key = word.target_language.toLocaleLowerCase()
+    setCardWord(word)
+    setInfoError(null)
+    const cached = cache.current.get(key)
+    if (cached) { setInfo(cached); setInfoLoading(false); return }
+    setInfo(null)
+    setInfoLoading(true)
+    try {
+      // The English meaning from the vocabulary entry helps the LLM disambiguate.
+      const context = `${word.target_language} (English: ${word.english})`
+      const res = await getWordInfo(tutorId, word.target_language, context)
+      cache.current.set(key, res)
+      if (id === requestId.current) setInfo(res)
+    } catch (e) {
+      if (id === requestId.current) setInfoError((e as Error).message || 'Failed to load word info')
+    } finally {
+      if (id === requestId.current) setInfoLoading(false)
+    }
+  }
+
   if (words.length === 0) return (
     <div className="bg-white rounded-xl shadow-sm p-12 text-center text-gray-400">No words yet. Add some words above to get started!</div>
   )
 
   return (
+    <>
     <div className="bg-white rounded-xl shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
       <table className="w-full">
@@ -120,6 +163,9 @@ export default function WordTable({ words, onUpdate, onDelete }: Props) {
                   <td className="px-3 sm:px-5 py-3.5 text-center"><AccuracyBadge word={word} /></td>
                   <td className="px-3 sm:px-5 py-3.5 text-center"><StreakBadge streak={word.current_streak} /></td>
                   <td className="px-3 sm:px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+                    <button onClick={() => openCard(word)} className="p-1.5 rounded-lg text-filos-primary/70 hover:text-filos-primary hover:bg-filos-surface transition" title="Word card" aria-label={`Word card for ${word.target_language}`}>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4.5 h-4.5"><path d="M10.75 16.82A7.462 7.462 0 0 1 15 15.5c.71 0 1.396.098 2.046.282A.75.75 0 0 0 18 15.06v-11a.75.75 0 0 0-.546-.721A9.006 9.006 0 0 0 15 3a8.963 8.963 0 0 0-4.25 1.065V16.82ZM9.25 4.065A8.963 8.963 0 0 0 5 3c-.85 0-1.673.118-2.454.339A.75.75 0 0 0 2 4.06v11a.75.75 0 0 0 .954.721A7.506 7.506 0 0 1 5 15.5c1.579 0 3.042.487 4.25 1.32V4.065Z" /></svg>
+                    </button>
                     <button onClick={() => startEdit(word)} className="p-1.5 rounded-lg text-gray-400 hover:text-filos-primary hover:bg-filos-surface transition" title="Edit">
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4.5 h-4.5"><path d="m5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z" /><path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0 0 10 3H4.75A2.75 2.75 0 0 0 2 5.75v9.5A2.75 2.75 0 0 0 4.75 18h9.5A2.75 2.75 0 0 0 17 15.25V10a.75.75 0 0 0-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5Z" /></svg>
                     </button>
@@ -135,5 +181,29 @@ export default function WordTable({ words, onUpdate, onDelete }: Props) {
       </table>
       </div>
     </div>
+
+    {cardWord && (
+      <div
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-filos-midnight/40 sm:p-4"
+        onClick={() => setCardWord(null)}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Word card: ${cardWord.target_language}`}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full sm:max-w-md max-h-[80vh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-5"
+        >
+          <WordCard
+            word={cardWord.target_language}
+            info={info}
+            loading={infoLoading}
+            error={infoError}
+            onClose={() => setCardWord(null)}
+          />
+        </div>
+      </div>
+    )}
+    </>
   )
 }

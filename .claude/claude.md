@@ -1,8 +1,3 @@
-## Design Workflow
-- For any UI design work, always use the Stitch MCP to generate screens first
-- Store the design system in .stitch/DESIGN.md
-- Use the stitch-design skill workflow for all new screens
-
 ## Important Rule for Coding
 I want you to work as a coding agent at the moment, I do not want you to manage my github repo. I will do it myself. 
 - Do not create git branches automatically, always work on the branch you are in. 

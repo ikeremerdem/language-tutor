@@ -181,7 +181,8 @@ frontend/src/
     Layout.tsx             # App shell with nav and header
     BulkWordForm.tsx       # Bulk word add with per-word live status
     WordForm.tsx           # Single word add with LLM lookup
-    WordTable.tsx          # Vocabulary list with inline editing
+    WordTable.tsx          # Vocabulary list with inline editing and word card dialog
+    WordCard.tsx           # Word details (translation, notes, grammar tables), shared by Reading and Vocabulary
     PackageWordForm.tsx    # Package browser → preview → import flow
     TagInput.tsx           # Tag/category input component (Enter or comma to commit)
     WordCategoryTag.tsx    # Read-only teal pill for user-defined categories

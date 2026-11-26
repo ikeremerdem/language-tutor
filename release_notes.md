@@ -1,5 +1,8 @@
 # Release Notes
 
+### 2026-11-26
+- **Word card in Vocabulary** — Every word in your vocabulary now has a book-icon button that opens its word card: the English meaning, word type, learner notes and grammar tables (conjugations, declensions and more), just like when you click a word in Reading. On phones the card slides up from the bottom.
+
 ### 2026-06-11
 - **Reading** — A new "Reading" tab lets you paste a story, song lyrics or any text and turn it into interactive reading material. Enter the text in your target language or in English (it gets translated first), then click any word to see its English meaning plus grammar details — conjugation tables for verbs, declensions and gender for nouns, and more, tailored to your language. Word details appear in a side panel so they never cover the text, and a button reveals the full English translation whenever you want it. Give each text a title and it's saved automatically — the Reading screen lists all your saved texts by title and date, ready to reopen or delete any time.
 

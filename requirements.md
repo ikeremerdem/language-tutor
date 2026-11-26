@@ -83,6 +83,7 @@ The application helps users learn a target language from English. It is a multi-
 - Pagination shows 20 words per page.
 - Words can be edited inline (including categories) or deleted.
 - The vocabulary table shows a Categories column with read-only teal pills in view mode and a tag input in edit mode.
+- Each vocabulary row has a **Word card** button (book icon, in the Actions column, before Edit/Delete) that opens the same word details shown in the Reading screen: English translation, word type, learner notes and language-specific grammar tables. It opens as a centered dialog on desktop and a bottom sheet on mobile, and closes via ×, Escape or a click on the backdrop. The word's English meaning is passed to the lookup as context; results are cached per word while the table is open. The card content is the shared `WordCard` component, also used by the Reading screen.
 
 ## 7. Word Quiz
 
