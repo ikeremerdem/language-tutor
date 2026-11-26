@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from models.vocabulary import Word, WordCreate, WordUpdate, AddCategoriesRequest, DuplicateWordError
 from middleware.auth import get_current_user
 from services import vocabulary_service, tutor_service
-from services.word_cache_service import cached_lookup_word, cached_lookup_word_reverse
+from services.word_cache_service import cached_lookup_word, cached_lookup_word_reverse, quick_lookup, MODES
 
 router = APIRouter(prefix="/api/tutors/{tutor_id}/vocabulary", tags=["vocabulary"])
 
@@ -29,6 +29,22 @@ def lookup_reverse(tutor_id: str, target_word: str, user_id: str = Depends(get_c
     tutor = _get_tutor_or_404(tutor_id, user_id)
     try:
         return cached_lookup_word_reverse(target_word, tutor.language)
+    except Exception as e:
+        raise HTTPException(500, f"Lookup failed: {e}")
+
+
+@router.get("/quick-lookup")
+def quick_lookup_endpoint(tutor_id: str, q: str, mode: str, user_id: str = Depends(get_current_user)):
+    """Quick Word Lookup on the dashboard: candidate entries for English -> target, target -> English or sounds-like."""
+    tutor = _get_tutor_or_404(tutor_id, user_id)
+    if mode not in MODES:
+        raise HTTPException(400, f"mode must be one of {', '.join(MODES)}")
+    if not q.strip():
+        raise HTTPException(400, "q is required")
+    if len(q) > 100:
+        raise HTTPException(400, "q is too long")
+    try:
+        return quick_lookup(tutor_id, tutor.language, q, mode)
     except Exception as e:
         raise HTTPException(500, f"Lookup failed: {e}")
 

@@ -118,6 +118,51 @@ Respond with ONLY valid JSON (no markdown) with these fields:
     return json.loads(_chat(prompt))
 
 
+def lookup_candidates(query: str, language: str, mode: str) -> dict:
+    """Quick Word Lookup: return up to a few candidate dictionary entries for a query.
+
+    mode: "to_target" (English -> target), "to_english" (target -> English, tolerant of typos)
+          or "sounds_like" (target word typed phonetically in Latin letters).
+    Returns {"candidates": [{"target", "transliteration", "english", "word_type", "notes"}]}.
+    """
+    if mode == "to_target":
+        task = f"""The user typed an English word or phrase: "{query}"
+Give up to 3 distinct {language} translations, most common first. Include different meanings or genuine synonyms
+only if they are really used; if one translation clearly dominates, return just that one."""
+    elif mode == "to_english":
+        task = f"""The user typed a {language} word or phrase: "{query}"
+It may contain small spelling mistakes or be missing accents. Give up to 3 most likely intended {language} words
+(correctly spelled, dictionary/base form where it makes sense), most likely first, each with its English meaning.
+If the input is already a correct word with one clear meaning, return just that one."""
+    elif mode == "sounds_like":
+        task = f"""The user heard a {language} word or phrase and typed it phonetically, the way it sounds, using Latin letters
+(an English speaker's spelling, e.g. "efharisto"): "{query}"
+Give up to 4 most likely {language} words or phrases they mean, most likely first, spelled correctly in the
+{language} script, each with its English meaning."""
+    else:
+        raise ValueError(f"Unknown lookup mode '{mode}'")
+
+    prompt = f"""You are a {language} language dictionary for English-speaking learners.
+
+{task}
+
+Respond with ONLY valid JSON (no markdown) in this form:
+{{"candidates": [{{"target": "...", "transliteration": "...", "english": "...", "word_type": "...", "notes": "..."}}]}}
+
+Field rules:
+- "target": the {language} word/phrase in its normal script, without articles.
+- "transliteration": how it is pronounced written in Latin letters; "" if {language} already uses the Latin alphabet.
+- "english": short English meaning (most common/standard form, no articles).
+- "word_type": one of "verb", "noun", "adjective", "adverb", "preposition", "other".
+- "notes": helpful notes for a learner. Keep it brief. If applicable, state the {language} article or grammar notes here.
+Return an empty list if the input is not a plausible word."""
+
+    raw = _chat(prompt, temperature=0.2, max_tokens=700)
+    if raw.startswith("```"):  # tolerate a markdown fence
+        raw = raw.strip("`").removeprefix("json").strip()
+    return json.loads(raw)
+
+
 def generate_sentence(
     words: list[Word],
     source_language: str,

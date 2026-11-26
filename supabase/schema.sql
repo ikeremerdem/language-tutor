@@ -155,6 +155,12 @@ CREATE POLICY "Users can insert messages of own conversations"
 --
 -- Migration: add word_cache table (run on existing databases)
 -- (copy and run the CREATE TABLE word_cache block above, then: ALTER TABLE word_cache ENABLE ROW LEVEL SECURITY;)
+--
+-- Migration: Quick Word Lookup adds two cache kinds (run on databases that already have word_cache):
+--   ALTER TABLE word_cache DROP CONSTRAINT word_cache_kind_check;
+--   ALTER TABLE word_cache ADD CONSTRAINT word_cache_kind_check
+--       CHECK (kind IN ('lookup','reverse','word_info','cand_to_target','cand_to_english'));
+-- (Without it everything still works; candidate lists just aren't cached.)
 -- ============================================================
 
 -- API Keys (user-scoped, for programmatic access)
@@ -187,11 +193,13 @@ CREATE TABLE IF NOT EXISTS reading_texts (
 --   kind 'reverse'   : key = target word,   payload = {english, word_type, notes}
 --   kind 'word_info' : key = target word, qualifier = English meaning ('' if unknown),
 --                      payload = word card (lemma, english, word_type, notes, tables)
+--   kind 'cand_to_target' / 'cand_to_english' : Quick Word Lookup candidate lists,
+--                      key = the query, payload = {candidates: [{target, transliteration, english, word_type, notes}]}
 -- Keys/qualifiers are normalized (casefolded, whitespace collapsed) by the backend.
 CREATE TABLE IF NOT EXISTS word_cache (
     id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     language       TEXT        NOT NULL,
-    kind           TEXT        NOT NULL CHECK (kind IN ('lookup','reverse','word_info')),
+    kind           TEXT        NOT NULL CHECK (kind IN ('lookup','reverse','word_info','cand_to_target','cand_to_english')),
     key            TEXT        NOT NULL,
     qualifier      TEXT        NOT NULL DEFAULT '',
     payload        JSONB       NOT NULL,

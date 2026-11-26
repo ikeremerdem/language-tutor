@@ -7,6 +7,7 @@ A multi-user, web-based language learning application with vocabulary management
 - **Multi-user auth** — Register and sign in via Supabase Auth. Each user's data is fully isolated.
 - **Language Tutors** — Create one tutor per language (Greek, German, Spanish, Italian, French). Switch between them freely.
 - **Vocabulary Management** — Add words one at a time, in bulk, or via pre-built packages. Auto-lookup works in both directions (English → target language or target language → English), classifying and adding grammar notes via LLM. Filter by text, word type, performance category, or user-defined category, with pagination.
+- **Quick Word Lookup** — A search box at the top of the Dashboard: look a word up English → target, target → English, or **Sounds like** (type a word the way it sounds in Latin letters, e.g. `efharisto`, and find the real word). Shows up to a few matches, the word card for the selected one, and a one-click *Add to vocabulary*.
 - **Word Categories** — Words can be tagged with one or more user-defined categories (e.g. "travel", "food"). Categories are assigned when adding words individually, in bulk, or from a package. Duplicate words encountered during bulk/package import get the new category merged in rather than being skipped outright.
 - **Multiple Word Add** — Paste a list of English words (one per line); the app looks each up and adds it automatically. Duplicates are skipped (or updated with any specified categories).
 - **Word Packages** — Thematic word lists stored in Supabase. Any user can create packages, flag them as public (visible to all), and edit or delete their own. Public packages are visible to everyone. The 7 built-in packages (Common Verbs, Common Nouns, Food & Drink, Travel, Numbers & Time, Body & Health, Colors) are seeded via an admin endpoint. Each package has a category applied automatically on import. Preview words before importing, with duplicates shown as strikethrough.
@@ -183,7 +184,8 @@ frontend/src/
     BulkWordForm.tsx       # Bulk word add with per-word live status
     WordForm.tsx           # Single word add with LLM lookup
     WordTable.tsx          # Vocabulary list with inline editing and word card dialog
-    WordCard.tsx           # Word details (translation, notes, grammar tables), shared by Reading and Vocabulary
+    WordCard.tsx           # Word details (translation, notes, grammar tables), shared by Reading, Vocabulary and Quick Word Lookup
+    QuickLookup.tsx        # Dashboard search box: English → target, target → English, sounds-like
     PackageWordForm.tsx    # Package browser → preview → import flow
     TagInput.tsx           # Tag/category input component (Enter or comma to commit)
     WordCategoryTag.tsx    # Read-only teal pill for user-defined categories
@@ -272,7 +274,7 @@ The backend exposes an MCP server at `/mcp/sse` using the SSE transport.
 }
 ```
 
-Available tools: `list_tutors`, `get_vocabulary`, `lookup_word`, `add_word`, `delete_word`.
+Available tools: `list_tutors`, `get_vocabulary`, `lookup_word` (modes: `to_target` default, `to_english`, `sounds_like`), `add_word`, `delete_word`, `generate_sentence`, `check_sentence_answer`.
 
 ### CORS
 

@@ -1,5 +1,8 @@
 # Release Notes
 
+### 2026-11-26 (3)
+- **Quick Word Lookup** — The Dashboard now starts with a search box for looking up any word, without adding it first. Choose English → your language, your language → English, or **Sounds like**: type a word the way it sounds (for example `efharisto`) and find the real word. You get the most likely matches, the full word card for the one you pick, and an **Add to vocabulary** button. The MCP `lookup_word` tool supports the same modes.
+
 ### 2026-11-26 (2)
 - **Much faster word lookups** — Looking up a word, and opening a word card, is now near-instant for any word that has been asked before. Answers are remembered and shared, so the AI is only consulted the first time. This speeds up single, multiple and package adding, reverse lookups, and the word cards in Vocabulary and Reading.
 

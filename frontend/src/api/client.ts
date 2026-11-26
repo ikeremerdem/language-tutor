@@ -26,6 +26,8 @@ import type {
   ApiKey,
   ApiKeyCreated,
   WordInfo,
+  QuickLookupMode,
+  QuickLookupCandidate,
   ReadingText,
   ReadingTextSummary,
 } from '../types'
@@ -85,6 +87,11 @@ export const updatePreferences = (tutorId: string, data: TutorPreferences) =>
 // ── Vocabulary ───────────────────────────────────────────────
 export const lookupWord = (tutorId: string, english: string) =>
   request<WordLookup>(`/tutors/${tutorId}/vocabulary/lookup?english=${encodeURIComponent(english)}`)
+
+export const quickLookup = (tutorId: string, q: string, mode: QuickLookupMode) =>
+  request<{ candidates: QuickLookupCandidate[] }>(
+    `/tutors/${tutorId}/vocabulary/quick-lookup?q=${encodeURIComponent(q)}&mode=${mode}`,
+  )
 
 export const lookupWordReverse = (tutorId: string, targetWord: string) =>
   request<WordLookupReverse>(`/tutors/${tutorId}/vocabulary/lookup-reverse?target_word=${encodeURIComponent(targetWord)}`)

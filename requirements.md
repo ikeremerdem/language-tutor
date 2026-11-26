@@ -129,6 +129,19 @@ The application helps users learn a target language from English. It is a multi-
 - A "Reset Statistics" button that clears all session history without affecting vocabulary.
 - When vocabulary is empty, a call to action banner is displayed with a direct link that opens the Load Package tab on the Vocabulary page.
 
+## 9a. Quick Word Lookup
+
+- A **Quick Word Lookup** card sits at the top of the Dashboard (below the heading, above the stats). It works for the active tutor's language only.
+- A mode selector (pills, wrapping on small screens) picks the lookup type; changing it clears the current result:
+  - **English → [Language]**: the input is an English word; results are [Language] translations.
+  - **[Language] → English**: the input is a word in the target language; small spelling mistakes and missing accents are tolerated and the corrected word is returned.
+  - **Sounds like**: the input is a target-language word typed phonetically in Latin letters (e.g. `efharisto` → ευχαριστώ). There is no sounds-like mode for English.
+- The backend (`GET /api/tutors/{id}/vocabulary/quick-lookup?q=&mode=to_target|to_english|sounds_like`) returns up to 4 candidates, most likely first. Each has `target`, `transliteration` (empty for Latin-script languages), `english`, `word_type`, `notes` and `in_vocabulary`.
+- With more than one candidate, they are shown as selectable chips; the first is selected automatically. The selected candidate's **word card** (shared `WordCard` component) is loaded through the word-card path (cache → LLM), passing the candidate's English meaning so the intended sense is used. Cards already loaded in the session are reused.
+- Below the card: **+ Add to vocabulary** (adds with the candidate's word type and notes and no category; the dashboard stats refresh), or an "In your vocabulary" badge if the word is already there (also shown if the add hits a duplicate).
+- Candidate lists for English → target and target → English are cached in the global word cache (section 12a). Sounds-like lists are **not** cached, since the same sound is typed differently each time; the word card of the chosen candidate is cached as usual.
+- The MCP `lookup_word` tool takes an optional `mode` (`to_target` default, with its original single-result response; `to_english` and `sounds_like` return the candidate list).
+
 ## 10. Streak & Word Status Categories
 
 - Each vocabulary word tracks a `current_streak` counter (consecutive correct answers).
@@ -181,7 +194,7 @@ The application helps users learn a target language from English. It is a multi-
 ## 12a. Word Cache
 
 - LLM dictionary answers are cached globally in the `word_cache` table (shared by all users, one entry per language + kind + key + qualifier) so the same question is never sent to the LLM twice and repeated lookups are instant.
-- Three kinds of entries: `lookup` (English → target, used by single/multiple/package add and the MCP `lookup_word` tool), `reverse` (target → English) and `word_info` (the word card; the qualifier is the English meaning of the word).
+- Five kinds of entries: `lookup` (English → target, used by single/multiple/package add and the MCP `lookup_word` tool), `reverse` (target → English), `word_info` (the word card; the qualifier is the English meaning of the word), and `cand_to_target` / `cand_to_english` (Quick Word Lookup candidate lists). Existing databases need the constraint migration noted in `supabase/schema.sql` for the two candidate kinds; without it candidate lists are simply not cached.
 - Only raw LLM output is cached. Values a user edits or saves in their own vocabulary are never written to the cache; vocabulary rows stay complete, self-contained copies.
 - Keys are normalized (case-folded, whitespace collapsed, trailing punctuation dropped).
 - Word card order: the user's vocabulary (to learn the intended meaning; the user's own English meaning is shown on the card) → cache → LLM. In Reading, a clicked word that exists in the user's vocabulary reuses the vocabulary card; other words are cached by the word itself. On a vocabulary-based miss the LLM prompt contains only the word and its meaning, never the user's text.

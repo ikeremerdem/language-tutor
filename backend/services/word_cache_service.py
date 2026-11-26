@@ -14,7 +14,7 @@ from typing import Callable
 
 from config import settings
 from services import reading_service, vocabulary_service
-from services.sentence_service import lookup_word, lookup_word_reverse
+from services.sentence_service import lookup_word, lookup_word_reverse, lookup_candidates
 from services.supabase_client import supabase
 
 log = logging.getLogger(__name__)
@@ -26,6 +26,12 @@ _MEM_MAX = 5000
 _mem: dict[tuple, dict] = {}
 
 LOOKUP, REVERSE, WORD_INFO = "lookup", "reverse", "word_info"
+# Quick Word Lookup candidate lists. "sounds_like" is deliberately never cached: the same sound is
+# spelled differently every time, so entries would almost never be hit again.
+CANDIDATES_KINDS = {"to_target": "cand_to_target", "to_english": "cand_to_english"}
+MODES = ("to_target", "to_english", "sounds_like")
+_WORD_TYPES = {"verb", "noun", "adjective", "adverb", "preposition", "other"}
+_MAX_CANDIDATES = 4
 
 
 def normalize(text: str) -> str:
@@ -125,6 +131,47 @@ def cached_lookup_word_reverse(target_word: str, language: str) -> dict:
     return get_or_compute(language, REVERSE, target_word, lambda: lookup_word_reverse(target_word, language), "english")
 
 
+def _clean_candidates(result: dict) -> dict:
+    """Keep only well-formed candidates (max 4, unique targets) with a valid word_type."""
+    out, seen = [], set()
+    for c in (result.get("candidates") or []) if isinstance(result, dict) else []:
+        if not isinstance(c, dict):
+            continue
+        target = str(c.get("target") or "").strip()
+        english = str(c.get("english") or "").strip()
+        if not target or not english or target.casefold() in seen:
+            continue
+        seen.add(target.casefold())
+        wt = str(c.get("word_type") or "").strip().lower()
+        out.append({
+            "target": target,
+            "transliteration": str(c.get("transliteration") or "").strip(),
+            "english": english,
+            "word_type": wt if wt in _WORD_TYPES else "other",
+            "notes": str(c.get("notes") or "").strip(),
+        })
+        if len(out) >= _MAX_CANDIDATES:
+            break
+    return {"candidates": out}
+
+
+def cached_candidates(query: str, language: str, mode: str) -> dict:
+    """Quick Word Lookup candidates: {"candidates": [...]}. English->target and target->English are
+    cached; sounds-like always goes to the LLM."""
+    if mode not in MODES:
+        raise ValueError(f"Unknown lookup mode '{mode}'")
+    kind = CANDIDATES_KINDS.get(mode)
+    if kind is None:
+        return _clean_candidates(lookup_candidates(query, language, mode))
+    cached = get(language, kind, query, "")
+    if cached is not None:
+        return cached
+    result = _clean_candidates(lookup_candidates(query, language, mode))
+    if result["candidates"]:
+        put(language, kind, query, result, "")
+    return result
+
+
 def _find_word_info(language: str, word: str, gloss: str) -> dict | None:
     """Best cached card: same meaning, then meaning-less (Reading), then any meaning."""
     if gloss:
@@ -163,3 +210,15 @@ def cached_word_info(tutor_id: str, language: str, word: str, context: str, engl
     if gloss and isinstance(info, dict):
         info["english"] = gloss  # the user's own meaning wins over the cached one
     return info
+
+
+def quick_lookup(tutor_id: str, language: str, query: str, mode: str) -> dict:
+    """Quick Word Lookup: candidates for `query`, each flagged with `in_vocabulary`."""
+    result = cached_candidates(query.strip(), language, mode)
+    for c in result["candidates"]:
+        try:
+            c["in_vocabulary"] = vocabulary_service.find_by_target(tutor_id, c["target"]) is not None
+        except Exception as e:
+            log.warning("vocabulary match failed: %s", e)
+            c["in_vocabulary"] = False
+    return result

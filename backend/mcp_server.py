@@ -29,7 +29,7 @@ from services.sentence_service import (
     check_sentence_answer as svc_check_answer,
 )
 from services.supabase_client import supabase
-from services.word_cache_service import cached_lookup_word as svc_lookup_word
+from services.word_cache_service import MODES as LOOKUP_MODES, cached_lookup_word as svc_lookup_word, cached_candidates
 
 # ── User identity context ────────────────────────────────────────────────────
 # Set by _ApiKeyAuthMiddleware on every request; read by tool handlers.
@@ -64,15 +64,23 @@ def list_tutors() -> list[dict]:
 
 
 @mcp.tool()
-def lookup_word(tutor_id: str, english_word: str) -> dict:
+def lookup_word(tutor_id: str, word: str, mode: str = "to_target") -> dict:
     """
-    Look up the translation, word type, and usage notes for an English word using AI.
-    Returns: target_language (translated word), word_type, notes.
-    Use this before add_word to fill in the correct values.
+    Look up a word using AI. mode selects the kind of lookup:
+    - "to_target" (default): `word` is English. Returns target_language (translated word), word_type, notes.
+      Use this before add_word to fill in the correct values.
+    - "to_english": `word` is in the tutor's language (small typos are tolerated). Returns candidates.
+    - "sounds_like": `word` is a tutor-language word typed phonetically in Latin letters (e.g. "efharisto").
+      Returns candidates.
+    Candidates are {"candidates": [{target, transliteration, english, word_type, notes}]}, most likely first.
     """
     tutor = _verified_tutor(tutor_id, _current_user())
+    if mode not in LOOKUP_MODES:
+        raise ValueError(f"Invalid mode '{mode}'. Must be one of: {list(LOOKUP_MODES)}")
     try:
-        return svc_lookup_word(english_word, tutor.language)
+        if mode == "to_target":
+            return svc_lookup_word(word, tutor.language)
+        return cached_candidates(word.strip(), tutor.language, mode)
     except Exception as e:
         raise ValueError(f"Lookup failed: {e}")
 

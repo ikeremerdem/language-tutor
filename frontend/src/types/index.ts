@@ -42,6 +42,17 @@ export interface WordUpdate {
   categories?: string[]
 }
 
+export type QuickLookupMode = 'to_target' | 'to_english' | 'sounds_like'
+
+export interface QuickLookupCandidate {
+  target: string
+  transliteration: string
+  english: string
+  word_type: WordType
+  notes: string
+  in_vocabulary: boolean
+}
+
 export interface WordInfoTable {
   title: string
   headers: string[]

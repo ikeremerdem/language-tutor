@@ -4,6 +4,7 @@ import type { DashboardStats, RecentSession } from '../types'
 import { getDashboard } from '../api/client'
 import StatsChart from '../components/StatsChart'
 import CategoryPill from '../components/CategoryPill'
+import QuickLookup from '../components/QuickLookup'
 import { useTutor } from '../context/TutorContext'
 
 const STAT_ICONS: Record<string, string> = {
@@ -26,6 +27,8 @@ export default function DashboardPage() {
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-filos-primary">Dashboard</h2>
       </div>
+
+      <QuickLookup onWordAdded={load} />
 
       {stats.total_words === 0 && (
         <div className="bg-filos-primary/5 border border-filos-primary/20 rounded-xl p-6 mb-6 flex items-center justify-between gap-4">
