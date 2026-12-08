@@ -11,7 +11,7 @@ A multi-user, web-based language learning application with vocabulary management
 - **Word Categories** — Words can be tagged with one or more user-defined categories (e.g. "travel", "food"). Categories are assigned when adding words individually, in bulk, or from a package. Duplicate words encountered during bulk/package import get the new category merged in rather than being skipped outright.
 - **Multiple Word Add** — Paste a list of English words (one per line); the app looks each up and adds it automatically. Duplicates are skipped (or updated with any specified categories).
 - **Word Packages** — Thematic word lists stored in Supabase. Any user can create packages, flag them as public (visible to all), and edit or delete their own. Public packages are visible to everyone. The 7 built-in packages (Common Verbs, Common Nouns, Food & Drink, Travel, Numbers & Time, Body & Health, Colors) are seeded via an admin endpoint. Each package has a category applied automatically on import. Preview words before importing, with duplicates shown as strikethrough.
-- **Word Quiz** — Flashcards with a visual direction toggle, focus modes (Balanced / New words / Struggling), and quick question count presets. Learned words are automatically excluded from Balanced and Struggling pools.
+- **Word Quiz** — Flashcards with a visual direction toggle, focus modes (Balanced / New words / Struggling), and quick question count presets. Learned words are automatically excluded from Balanced and Struggling pools. After each answer the word's full word card is shown too.
 - **Sentence Quiz** — AI-generated sentences using only your vocabulary. Answers are checked semantically, handling word order and accent variations.
 - **Streak & Word Categories** — Each word tracks a correct-answer streak. Words are classified into four categories: **New** (never asked), **Struggling** (streak = 0, asked at least once), **Learning** (streak > 0 and < threshold), **Learned** (streak ≥ `STREAK_LEARN_THRESHOLD`, default 5). Learned words are removed from the active quiz pool.
 - **Dashboard** — Weekly activity chart, vocabulary status by category (New / Struggling / Learning / Learned), words-by-type breakdown, recent sessions, and your 10 most difficult unlearned words.
@@ -186,6 +186,7 @@ frontend/src/
     WordTable.tsx          # Vocabulary list with inline editing and word card dialog
     WordCard.tsx           # Word details (translation, notes, grammar tables), shared by Reading, Vocabulary and Quick Word Lookup
     QuickLookup.tsx        # Dashboard search box: English → target, target → English, sounds-like
+    QuizWordCard.tsx       # Loads and shows the word card on the word quiz result screen
     PackageWordForm.tsx    # Package browser → preview → import flow
     TagInput.tsx           # Tag/category input component (Enter or comma to commit)
     WordCategoryTag.tsx    # Read-only teal pill for user-defined categories

@@ -45,6 +45,9 @@ class QuizAnswerResult(BaseModel):
     your_answer: str
     notes: Optional[str] = None
     explanation: Optional[str] = None
+    # Word quiz only: the word's target-language and English forms, so the UI can show its word card.
+    target_word: Optional[str] = None
+    english: Optional[str] = None
 
 
 class QuizDetailItem(BaseModel):

@@ -2,6 +2,7 @@ import { useQuiz } from '../hooks/useQuiz'
 import QuizSetup from '../components/QuizSetup'
 import QuizCard from '../components/QuizCard'
 import QuizResult from '../components/QuizResult'
+import QuizWordCard from '../components/QuizWordCard'
 import SessionSummary from '../components/SessionSummary'
 
 export default function WordQuizPage() {
@@ -16,7 +17,18 @@ export default function WordQuizPage() {
   }
 
   if (quiz.phase === 'result' && quiz.result) {
-    return <QuizResult result={quiz.result} question={quiz.question?.prompt} onNext={quiz.next} />
+    const { result } = quiz
+    const resultCard = <QuizResult result={result} question={quiz.question?.prompt} onNext={quiz.next} />
+    if (!result.target_word) return resultCard
+    // Word card below the result on phones, next to it on wide screens.
+    return (
+      <div className="max-w-lg lg:max-w-4xl mx-auto flex flex-col lg:flex-row lg:items-start gap-5">
+        <div className="lg:flex-1 min-w-0">{resultCard}</div>
+        <div className="lg:flex-1 min-w-0">
+          <QuizWordCard key={result.target_word} word={result.target_word} english={result.english ?? ''} />
+        </div>
+      </div>
+    )
   }
 
   if (quiz.phase === 'summary' && quiz.summary) {

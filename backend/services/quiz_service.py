@@ -210,6 +210,7 @@ def _submit_word_answer(session: QuizSession, answer: str) -> QuizAnswerResult:
         correct=is_correct, correct_answer=correct_answer,
         your_answer=answer, notes=word.notes or None,
         explanation=explanation,
+        target_word=word.target_language, english=word.english,
     )
 
 

@@ -99,6 +99,7 @@ The application helps users learn a target language from English. It is a multi-
 - The setup screen also shows a Vocabulary Status summary (New / Struggling / Learning / Learned) and recent session history.
 - When the answer is English and the word is a verb, a leading "to " is ignored on both sides, so "bring" is accepted for "to bring" and vice versa.
 - After each answer, the result (correct/incorrect), the correct answer, and grammar notes are displayed.
+- The result screen also shows the quizzed word's **word card** (the shared `WordCard`: translation, word type, notes, grammar tables) — below the result on phones, next to it on wide screens. It is only loaded after the answer is submitted (so it never gives the answer away) and uses the word cache; the backend returns the word's `target_word` and `english` with each word-quiz answer for this. The sentence quiz is unchanged.
 - At the end of the session, a summary shows score, per-word results, and session statistics.
 
 ## 8. Sentence Quiz

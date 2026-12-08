@@ -1,5 +1,8 @@
 # Release Notes
 
+### 2026-12-08
+- **Word card in the word quiz** — After you answer a word quiz question, you now also see the word's full word card — meaning, word type, notes and grammar tables such as conjugations — below the result on your phone and next to it on wider screens. Learn the word properly right when you get it wrong (or right).
+
 ### 2026-11-26 (4)
 - **Verbs are recorded as "to …"** — Looking up a verb now always gives its English meaning as "to bring", not "bring", so verbs are clearly told apart from nouns like "love" or "walk" and no longer get blocked as duplicates. In the word quiz, a verb answer is accepted with or without the "to". Verbs you saved earlier are not changed.
 

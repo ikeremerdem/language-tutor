@@ -113,6 +113,9 @@ export interface QuizAnswerResult {
   your_answer: string
   notes?: string
   explanation?: string
+  /** Word quiz only: used to show the word's card on the result screen. */
+  target_word?: string
+  english?: string
 }
 
 export interface QuizSummary {
